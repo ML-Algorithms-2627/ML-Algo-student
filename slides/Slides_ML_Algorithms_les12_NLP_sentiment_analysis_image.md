@@ -170,7 +170,10 @@ flowchart LR
 - $P(x_i \mid y=k) = \frac{\#(x_i, y=k)}{\sum_j \#(x_j, y=k)}$
 - $\#(x_i, y=k)$: hoe vaak token $x_i$ in label $k$ voorkomt
 
-**Werken met één voorbeeld:**
+
+---
+
+**Werken met een voorbeeld:**
 
 - Training: 10 emails, waarvan **4 spam** en **6 niet-spam**
   - $P(\text{spam}) = \frac{4}{10} = 0.4$
@@ -180,6 +183,8 @@ flowchart LR
   - $P(\text{koop} \mid \text{spam}) = \frac{20}{100} = 0.2$
 - Elke kans is gewoon **tellen en delen** → zo schat je ze uit data
 
+#TODO kansen beter uitwerken
+
 ---
 
 ## Probleem: nulkansen
@@ -188,12 +193,17 @@ flowchart LR
 - Oplossing: tel een klein getal $\delta$ bij
 - $P(x_i \mid y=k) = \frac{\delta + \#(x_i, y=k)}{\sum_j (\delta + \#(x_j, y=k))}$
 - $\delta$ bepaal je met **cross-validatie**
+- Dit noemen we 'Laplace smoothing'
+
+---
 
 **Waarom is dat nodig? Zelfde voorbeeld:**
 
 - Een nieuwe email bevat het woord **"crypto"**, dat **nooit** in de spam-training stond
 - Zonder smoothing: $P(\text{crypto} \mid \text{spam}) = \frac{0}{100} = 0$
 - Het volledige product wordt dan $0$, ook al lijken de andere woorden op spam
+
+---
 
 **Met smoothing $\delta = 1$** (vocabulaire $V = 10$ woorden):
 
@@ -268,7 +278,7 @@ flowchart LR
 
 ## Waarom de log?
 
-- $\frac{d}{dx}\log f(x) = \frac{1}{f(x)} \cdot \frac{df}{dx}$
+- $\frac{d}{dx}\log f(x) = \frac{1}{f(x)} \cdot \frac{df}{dx}$ (kettingregel voor afgeleiden)
 - Als $f(x)$ klein is, vergroot die factor de afgeleide
 - Dat **versnelt gradient descent**
 - Het log maakt van een **product een som**: numeriek stabieler
@@ -303,6 +313,7 @@ flowchart LR
 
 - Een SVM kan ook **multiclass** classificatie, niet multilabel
 - Zie de SVM-les uit week 2
+- Indien je multilabel wilt, maakt voor elk label een aparte SVM
 - Basis features:
   - **Bag Of Words**
   - **Bag Of n-grams**: n woorden als 1 token

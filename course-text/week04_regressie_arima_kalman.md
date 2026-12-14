@@ -1,7 +1,5 @@
 # Week 4 — Regressie en Forecasting (ARIMA, Kalman Filters)
 
-> Notebooks: `week04basis_regressie.ipynb`, `week04arima_uitgebreide_versie.ipynb`; voor Kalman: `kalman_oefening_oplossing.ipynb`
-
 ## Herhaling: vorige week ensembles
 
 - **Bagging / Random Forest:** parallel trainen van bomen op random subsets → minder variantie.
@@ -69,6 +67,7 @@ r2  = r2_score(y_test, y_pred)
 $$ \mathrm{ARIMA}(p, d, q) $$
 
 - **Voorwaarden van het model**: geen cyclische trends, weinig outliers, de variatie rond het gemiddelde blijft consistent in functie van de tijd.
+- **Werking**: eerst differentiëren tot de reeks **stationair** is (I), daarna regressie op de **vorige punten** (AR) én op de **vorige fouten** (MA); samen geven ze de voorspelling.
 
 ### p — AutoRegression
 
@@ -212,8 +211,7 @@ model_fit = model.fit()
 print(model_fit.summary())
 ```
 
-- **AIC** (Akaike Information Criterion): een getal dat voor een goed model **zo laag mogelijk** is. Twijfel je tussen verschillende versies → **check de AIC** en kies het model met de laagste waarde.
-- In de summary vind je ook de uiteindelijke **coëfficiënten** van het model en de **p-waarde** van die coëfficiënt.
+- **AIC** (Akaike Information Criterion): een getal dat voor een goed model **zo laag mogelijk** is. Twijfel je tussen verschillende versies → **check de AIC** en kies het model met de laagste waarde. Zie [Akaike Information Criterion](https://en.wikipedia.org/wiki/Akaike_information_criterion).
 - **Residual errors**: kijk tot slot naar de uiteindelijke fouten — zijn deze normaal verdeeld (KDE = Kernel Density Estimation plot)?
 
 ```python
@@ -313,30 +311,44 @@ evaluate_models(series.values, p_values, d_values, q_values)
 - Hier gaan we niet verder op in, maar het kan handig zijn voor **projecten later**.
 
 ## Kalman Filters
+Kalman filters behoren NIET tot de leerstof van deze cursus.
+<!-- ### Herhaling ARIMA
 
-- Tweede techniek voor tijdsreeksen. Voorbeeldprobleem: een app die de **GPS-locatie van een vliegtuig** aangeeft en probeert te **voorspellen** waar het vliegtuig naartoe gaat.
-- **Het probleem met sensors**: GPS bevat een **foutmarge**; daardoor ziet het ruwe traject van de data er "bumpy" uit en zit er af en toe een **afwijkende waarde** tussen → boordcomputer slaat op hol?
-- **Werking (predict + update)**:
-  - Begint met een **initiële waarde**.
+- Vorig deel: **ARIMA** = AR($p$) + I($d$) + MA($q$); parameters via **ADF-test**, **PACF** en **ACF**, evaluatie via **walk-forward + RMSE**.
+- Nu: een **tweede techniek** voor tijdsreeksen die ruisende metingen gladstrijkt én tegelijk vooruit voorspelt.
+
+### Tweede techniek voor tijdsreeksen
+
+- Voorbeeldprobleem: een app die de **GPS-locatie van een vliegtuig** aangeeft en probeert te **voorspellen** waar het vliegtuig naartoe gaat.
+- GPS-metingen (met foutmarge) gaan door de filter → **glad traject + voorspelling van de positie**.
+
+### Het probleem met sensors
+
+- Sensors zoals GPS bevatten een **foutmarge**; daardoor ziet het ruwe traject van de data er "bumpy" uit en zit er af en toe een **afwijkende waarde** tussen → boordcomputer slaat op hol?
+
+### Predict en update
+
+- De Kalman filter begint met een **initiële waarde** en doorloopt daarna een cyclus:
   - **Predict-fase**: geeft een nieuwe **staat** en een **(on)zekerheid** over die staat.
-  - **Update-fase** (wanneer een echte meting binnenkomt): kijkt of de staat "dicht genoeg" bij de meting ligt.
-- Dit wordt in real life ook echt gebruikt in **boordnavigatie van vliegtuigen**: de filter vermijdt dat een boordcomputer op hol slaat als 1 sensor een afwijkende waarde meet.
+  - **Update-fase** (wanneer een echte meting binnenkomt): kijkt of de staat **"dicht genoeg"** bij de meting ligt → terug naar de predict-fase.
 
-> 📌 Zie ook de oefening: `kalman_oefening_oplossing.ipynb`
+### Waarom nuttig?
 
-## Beste praktijken (Week 4)
+- In de predict-fase: nieuwe staat + (on)zekerheid; in de update-fase: check of de staat 'dicht genoeg' is bij de meting.
+- Wordt in real life gebruikt in **boordnavigatie van vliegtuigen**: de filter vermijdt dat een boordcomputer op hol slaat als 1 sensor een **afwijkende waarde** meet.
+
+> 📌 Zie ook de oefening: `kalman_oefening_oplossing.ipynb` -->
+
+## Best practises (Week 4)
 
 - Evalueer regressie met MAE/MSE/R² en probeer dezelfde algoritmes (KNN, SVM, RF) eerst als *Regressor*-variant voor je iets complexers pakt.
 - ARIMA-protocol: eerst **ADF-test** → differencing ($d$), dan **PACF** → $p$, dan **ACF** → $q$; vergelijk modellen via de **AIC** (lager = beter) en evalueer forecasting met **walk-forward + RMSE**.
 - Verwar "moving average" in ARIMA niet met een simpel rollend gemiddelde.
 - Seizoenspatronen in de data? Gebruik **SARIMA** in plaats van ARIMA.
-- Ruisende sensordata? Een **Kalman filter** strijkt glad en voorspelt tegelijk (predict + update).
 
 ## Kernpunten
 
 - Klassieke classifiers hebben ook een **regressor-variant**; evaluatie via MAE/MSE/R².
 - ARIMA = AR($p$) + I($d$) + MA($q$); parameters via **ADF-test**, **PACF** en **ACF**.
 - Walk-forward validatie + RMSE voor het correct evalueren van forecasting-modellen.
-- **SARIMA** voor seizoensdata; **Kalman filter** voor ruisende metingen (predict + update).
-
 

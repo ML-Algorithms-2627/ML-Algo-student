@@ -1,6 +1,6 @@
 # Week 3 — Beslissingsbomen en ensemble learning
 
-> Notebooks: `classification/random_forests/decision_trees.ipynb`, `random_forests_lesversie.ipynb`
+> Notebooks: `week03-decision_trees.ipynb`, `week03-random_forests_lesversie.ipynb`
 > Slides: `slides/Slides_ML_Algorithms_les03_random_forest.md`
 
 ## Herhaling SVM
@@ -104,7 +104,7 @@ export_graphviz(tree_clf, out_file="iris_tree.dot",
                 rounded=True, filled=True)
 ```
 
-> Historische noot: **Quinlan — ID3 (1986)** (eerste populaire variant, classificatie), **Breiman et al. — CART (1984)** (het algoritme in sklearn, met Gini), **Quinlan — C4.5 (1993)** (opvolger, ook regressie en continue attributen).
+> Historische noot: **Quinlan — ID3 (1986)** (eerste populaire beslissingsboom-variant, enkel classificatie) — [doi.org/10.1007/BF00116251](https://doi.org/10.1007/BF00116251); **Breiman et al. — CART (1984)** (het algoritme in sklearn, met Gini impurity) — [doi.org/10.1201/9781315139470](https://doi.org/10.1201/9781315139470); **Quinlan — C4.5 (1993)** (opvolger, ook regressie en continue attributen) — [dl.acm.org/doi/10.5555/583200](https://dl.acm.org/doi/10.5555/583200).
 
 ## Ensemble learning
 
@@ -188,7 +188,7 @@ rnd_clf.fit(X_train, y_train)
 
 > Dit gedrag kan je ook afdwingen met `BaggingClassifier(DecisionTreeClassifier(max_features="sqrt"))` — bij een RandomForest is het ingebakken.
 
-> Historische noot: **Amit & Geman (1997)** (idee van random feature-selectie), **Breiman (2001)** — *Random Forests* (bagging + random feature-subsets). Toepassingen vandaag: kredietscoring & fraude-detectie, genoom-analyse & medische diagnose, satellietbeeldclassificatie, zoekmachines/ranking.
+> Historische noot: **Amit & Geman (1997)** (idee van random feature-selectie) — [doi.org/10.1162/neco.1997.9.7.1545](https://doi.org/10.1162/neco.1997.9.7.1545); **Breiman (2001)** — *Random Forests* (bagging + random feature-subsets) — [doi.org/10.1023/A:1010933404324](https://doi.org/10.1023/A:1010933404324). Toepassingen vandaag: kredietscoring & fraude-detectie (financiën), genoom-analyse & medische diagnose, satellietbeeldclassificatie (landgebruik), zoekmachines & ranking.
 
 ## Boosting
 
@@ -309,7 +309,7 @@ stacking_clf = StackingClassifier(
 stacking_clf.fit(X_train, y_train)
 ```
 
-## Beste praktijken (Week 3)
+## Best practises (Week 3)
 
 - Een **losse decision tree** overfit snel → beperk met `max_depth`, `min_samples_leaf`, …
 - **Bagging / Random Forest**: parallel trainen van bomen op random subsets → minder variantie; random forest voegt extra randomisatie toe via **random feature-subsets** per split; evalueer via **oob_score_** — geen aparte validatieset nodig.

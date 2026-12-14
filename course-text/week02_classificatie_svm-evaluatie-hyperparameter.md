@@ -1,22 +1,31 @@
 # Week 2 — Classificatie deel 2: Support Vector Machines
 
-> Notebooks: `classification/svm/support_vector_machines.ipynb`, `classification/pipelines/Titanic_pipeline.ipynb`
-
 ## Herhaling KNN
 
-- Voordeel: zeer snelle training.
-- Nadeel: bij grote datasets trage classificatie, omdat er veel berekend moet worden voor een nieuw datapunt.
+- **Voordeel**: zeer snelle training (lazy learner — enkel data opslaan).
+- **Nadeel**: bij grote datasets **trage classificatie**, omdat er veel berekend moet worden voor een nieuw datapunt.
+
+> Vandaag bekijken we een classifier die **trager traint**, maar **zeer snel classificeert**: de SVM.
 
 ## Large margin classification
 
-- Startprobleem: lineair separabele data. We zoeken een **lineaire** scheiding (=> heel snelle classificatie later).
-- "Beste" optie: de scheiding tussen de twee uiterste cases zo **groot mogelijk** — *large margin classification*. Dit lukt helaas niet altijd.
+- **Startprobleem**: lineair separabele data (twee klassen, bv. gele en blauwe bloemen). We willen die klassen onderscheiden met een **lineaire** scheiding — dat betekent later **heel snelle classificatie**.
+- Eerst stel je de vraag: is de data **lineair separeerbaar?**
+  - **Ja** → de lineaire classifier (SVM) volstaat.
+  - **Nee** → dan hebben we **kernels** nodig (later in de les).
+- Voor lineair separabele data zijn er **veel mogelijke scheidingslijnen** — welke is de beste?
+- **"Beste" optie**: de scheiding tussen de twee uiterste cases zo **groot mogelijk** maken — *large margin classification*. Dit lukt helaas niet altijd (zie soft margin).
 
 ```python
 from sklearn.svm import SVC
+
 svm_clf = SVC(kernel="linear", C=0.25)
 svm_clf.fit(X, y)
 ```
+
+- De marge wordt bepaald door enkel de punten **op de rand** — de **support vectors**.
+
+### Decision boundary weergeven (ter illustratie)
 
 ```python
 def plot_svc_decision_boundary(svm_clf, xmin, xmax):
@@ -36,25 +45,30 @@ def plot_svc_decision_boundary(svm_clf, xmin, xmax):
     plt.scatter(svs[:, 0], svs[:, 1], s=180, facecolors='#AAA', zorder=-1)
 ```
 
-- De marge wordt bepaald door enkel de punten **op de rand** — de **support vectors**.
 > Code ter **illustratie**, niet te kennen — mag je altijd gebruiken indien nodig.
 
 ## Soft-margin classification
 
-- Bij niet-separabele data: compromis tussen zo breed mogelijke marge en zo weinig mogelijke "overtredingen" van die marge.
-- Parameter **C**: hoe kleiner C, hoe meer fouten worden getolereerd.
-  - Lage C → risico underfitting
-  - Hoge C → risico overfitting
+- Bij niet-separabele data is perfect scheiden **niet mogelijk** — we zoeken een **compromis**:
+  - een zo **breed mogelijke marge**, en
+  - zo **weinig mogelijke "overtredingen"** van die marge.
+- Die afweging wordt gestuurd door de parameter **C**: hoe kleiner C, hoe meer fouten worden getolereerd.
+
+| C | Marge | Fouten getolereerd | Risico |
+|---|-------|--------------------|--------|
+| klein | breed | veel | underfitting |
+| groot | smal | weinig | overfitting |
+
+> Kies **C** via **cross-validatie**, niet "op het gevoel".
 
 ## Niet-lineaire data: kernels
 
-- Voorbeeld: *moons*-dataset — niet separabel, maar er zit structuur in.
-  1. Lineair SVM: geen goede fit.
-  2. Lineair SVM + polynomiale features (tot 3e graad) toegevoegd als kolommen: beter.
-  3. SVM met similariteitsfuncties (punten die "op mekaar lijken"): beter.
-- **Doel van de kernel**: zorgen dat de dataset in een hogere dimensie wél separabel is. Concreet voor de moons-dataset: je wil minstens **één extra dimensie** zodat er nu wél een **lineaire scheiding** (een vlak) gemaakt kan worden. Eens de kernel gekozen, doet de classifier zelf al het andere werk: hij werkt dan alsof hij een lineaire classifier in hogere dimensie is.
-- **Similariteitsfuncties**: we kijken naar punten die 'dicht bij mekaar liggen' (bv. de Gaussische RBF).
-- **Kernel trick**: efficiënter omdat de kernel (een non-lineaire operator) niet uitgerekend wordt, maar enkel de **inproducten** tussen die features — dankzij geavanceerde wiskunde kan dit efficiënt gebeuren.
+- Voorbeeld: de *moons*-dataset — **2 categorieën**, **niet separabel**, maar er zit wel **structuur** in.
+- **Poging 1**: lineair SVM → duidelijk **geen goede fit**.
+- **Poging 2**: lineair SVM + **polynomiale features** — er worden nieuwe **kolommen** toegevoegd (feature engineering, bv. polynomen tot de 3e graad) → betere fit.
+- **Poging 3**: SVM met **similariteitsfuncties** — we kijken naar punten die 'dicht bij mekaar liggen' (bv. de Gaussische RBF) → nog beter.
+- **Doel van de kernel**: zorgen dat de dataset in een **hogere dimensie** wél separabel is. Concreet voor de moons-dataset: je wil minstens **één extra dimensie** zodat er nu wél een **lineaire scheiding** (een vlak) gemaakt kan worden. Eens de kernel gekozen, doet de classifier **zelf al het andere werk**: hij werkt dan alsof hij een lineaire classifier in hogere dimensie is.
+- **Kernel trick**: efficiënter omdat de kernel (een non-lineaire operator) **niet uitgerekend** wordt, maar enkel de **inproducten** tussen die features — dankzij geavanceerde wiskunde kan dit efficiënt gebeuren.
 
 ### Wanneer SVM gebruiken?
 
@@ -78,17 +92,24 @@ svm_clf = make_pipeline(StandardScaler(), SVC(kernel="rbf", C=1))
 | Fouten | MAE / MSE / RMSE | Confusion matrix (zeker bij scheve labelverdeling), Precision, Recall, F1 |
 | Aandachtspunt | geen specifieke | multilabel classificatie en labelverdeling |
 
-- **Cross-validation** (K-fold): zie `scikit-learn.org/stable/modules/cross_validation.html`.
-- **Confusion matrix**: toont per klasse echt vs voorspeld label; ziet meteen of een bepaalde klasse slechter voorspeld wordt. Ideaal: diagonaal bevat zoveel mogelijk data.
-- **Precision** $= TP / (\text{totaal } P)$, **Recall** $= TP / (\text{totaal echt } P)$, **F1** = harmonisch gemiddelde ervan.
+- **Cross-validation (K-fold)**: de data wordt in $K$ delen gesplitst; elk deel doet één keer dienst als testset, het gemiddelde over de $K$ folds geeft een **robuuste evaluatie**. Zie ook `scikit-learn.org/stable/modules/cross_validation.html`.
+- **Confusion matrix**: toont per klasse het **echte label (rij)** en het **voorspelde label (kolom)** — je ziet meteen of een bepaalde klasse slechter voorspeld wordt. In het ideale geval bevat de **diagonaal** zoveel mogelijk data. Zie ook `en.wikipedia.org/wiki/Confusion_matrix`.
+- **Precisie**: $P = \frac{TP}{TP + FP}$ — van alles wat we positief noemden, hoeveel was terecht?
+- **Recall**: $R = \frac{TP}{TP + FN}$ — van alle echt positieven, hoeveel vonden we?
+- **F1-score**: $F_1 = \frac{2PR}{P + R}$ — een harmonisch gemiddelde van beide.
 
-## Hyperparameter search en preprocessing
+## Hyperparameters & Pipelines
 
-- **GridSearchCV / RandomizedSearchCV**: automatisch de beste waarde van parameters vinden (bv. C):
+- **GridSearchCV / RandomizedSearchCV**: automatisch de **beste waarde van parameters** vinden — in ons geval 'C':
 
 ```python
 param_grid = {'C': [0.001, 0.01, 0.1, 1, 10, 100]}
 grid_search = GridSearchCV(svm_clf, param_grid, cv=5, scoring='accuracy')
+```
+
+- De GridSearchCV moet je daarna **fitten op je data**; de beste parameters vind je in het `best_estimator_`-object:
+
+```python
 grid_search.fit(X_train, y_train)
 grid_search.best_estimator_
 ```
@@ -101,9 +122,11 @@ enc = OneHotEncoder(handle_unknown='ignore', sparse=False, drop='first')
 encoded_categorical = enc.fit_transform(X_categorical)
 ```
 
-- **Pipelines**: scalen, train-test split, model trainen, grid search, … kan allemaal in één `Pipeline`.
+> Dit kan ook direct met een **preprocessor** in een pipeline.
 
-## Beste praktijken (Week 2)
+- **Pipelines**: scalen, train-test split, model trainen, grid search, … kan allemaal in één `Pipeline` gestoken worden, zodat preprocessing en model **altijd dezelfde stappen** doorlopen — het voorkomt ook **data leakage**.
+
+## Best practises (Week 2)
 
 - **Schaal je data (StandardScaler) vóór SVM** — SVM's zijn onderhevig aan scaling.
 - Stem C af via (Grid/Randomized)SearchCV met cross-validatie; lage C = toleranter, hoge C = meer overfitting-risico.

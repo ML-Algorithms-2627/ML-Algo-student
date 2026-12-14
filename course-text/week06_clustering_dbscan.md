@@ -1,7 +1,5 @@
 # Week 6 — Clustering met DBSCAN
 
-> Notebook: `week06dbscan.ipynb`
-
 ## Herhaling: vorige week KMeans
 
 - Clustering is **unsupervised learning**: het algoritme ontdekt zelf **groepen** in de data.
@@ -110,7 +108,7 @@ flowchart TD
 - We gebruiken **opencv2** om met afbeeldingen te werken; via clustering kunnen we afbeeldingen verdelen in clusters door te clusteren op de **soorten kleuren** die we tegenkomen.
 - Elke pixel is een punt in de kleurruimte (bv. RGB); clustering groepeert de gelijkaardige kleuren samen.
 
-## Beste praktijken (Week 6)
+## Best practises (Week 6)
 
 - Kies **KMeans** voor bolvormige, gecentreerde clusters; kies **DBSCAN** bij willekeurige vormen of wanneer lokale structuur belangrijk is.
 - Stem **`eps` en `min_samples`** af op de dichtheid van je data.

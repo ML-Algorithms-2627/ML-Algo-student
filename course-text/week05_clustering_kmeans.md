@@ -1,6 +1,4 @@
-# Week 5 — Clustering: KMeans
-
-> Notebook: `week05kmeans.ipynb`
+# Week 5 — Clustering met K-Means
 
 ## Herhaling: supervised vs unsupervised
 
@@ -97,19 +95,6 @@ kmeans.inertia_   # 211.60...
 kmeans.score(X)   # -211.60...
 ```
 
-### Toepassing: GSM-masten
-
-- Telecomoperatoren plaatsen GSM-masten zodanig dat elke mast ongeveer **even zwaar belast** wordt (en (bijna) iedereen dekking heeft); de ideale locaties kan je met **KMeans** bepalen (in de praktijk ook rekening houden met hoge gebouwen).
-- Zelfde idee: wandelafstand tot het dichtstbijzijnde metrostation in London.
-
-## OPGELET: KMeans is NIET KNearestNeighbors
-
-| KMeans | KNearestNeighbors |
-|---|---|
-| Clustering | Classificatie of regressie |
-| k = aantal clusters | k = aantal buren; het aantal labels kan iets helemaal anders zijn |
-| Inertia/scoring: MSE over héle dataset | MSE voor afstand nieuw item tot andere items |
-
 ## Mini-batch (online learning)
 
 - Twee types van learning:
@@ -179,10 +164,23 @@ silhouette_scores = [silhouette_score(X, model.labels_)
 
 - **Silhouette diagram**: plot voor **elk punt** in de dataset de silhouette coëfficiënt — je ziet meteen of sommige clusters **meer punten** bevatten (hoogte van elke 'vin'); in het rood zie je de totale score.
 
+## OPGELET: KMeans is NIET KNearestNeighbors
+
+| KMeans | KNearestNeighbors |
+|---|---|
+| Clustering | Classificatie of regressie |
+| k = aantal clusters | k = aantal buren; het aantal labels kan iets helemaal anders zijn |
+| Inertia/scoring: MSE over héle dataset | MSE voor afstand nieuw item tot andere items |
+
 ## Belang van scaling
 
 - Nog maar eens is het belangrijk dat je dataset goed is **geschaald** (zie ook KNN/SVM).
 - Wanneer de clusters **niet rond** zijn, maar bijvoorbeeld rechthoekig of uitgerokken in bepaalde richtingen, werkt KMeans **niet meer goed**.
+
+## KMeans en GSM-masten
+
+- Telecomoperatoren plaatsen GSM-masten zodanig dat elke mast ongeveer **even zwaar belast** wordt (en (bijna) iedereen dekking heeft); de ideale locaties kan je met **KMeans** bepalen (in de praktijk ook rekening houden met hoge gebouwen).
+- Zelfde idee: wandelafstand tot het dichtstbijzijnde metrostation in London.
 
 ## Toepassingen van KMeans
 
@@ -193,7 +191,7 @@ silhouette_scores = [silhouette_score(X, model.labels_)
 - **Semi-supervised learning**: weinig labels? Verspreid ze via clustering over de hele cluster.
 - **Segmentatie van beelden** (groeperen per pixel).
 
-## Beste praktijken (Week 5)
+## Best practises (Week 5)
 
 - KMeans heeft **k als input** — het algoritme kiest dit niet zelf; de boundaries zijn **Voronoi cellen**.
 - KMeans is **niet deterministisch**: sklearn probeert standaard `n_init=10` random starts en houdt de beste bij, of geef zelf `init=` mee.

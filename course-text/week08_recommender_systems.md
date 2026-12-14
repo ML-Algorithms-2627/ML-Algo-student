@@ -1,6 +1,10 @@
 # Week 8 — Recommender Systems
 
-> Notebooks: `clustering/recommender_systems/recommender_system_lesversie.ipynb`, `recommender_system2.ipynb`
+## Herhalen: KMeans & unsupervised learning
+
+- **KMeans** ontdekt zelf **clusters** in data zonder labels (*unsupervised learning*).
+- Toepassing destijds: **customer segmentation**, bv. de aanbevolen films van Netflix — precies het onderwerp van vandaag: **recommender systems**.
+- We blijven werken **zonder labels**: het systeem ontdekt zelf patronen uit het gedrag van users.
 
 ## Wat zijn recommender systems?
 
@@ -42,7 +46,16 @@
 ## Content Based — implementatie
 
 1. **Genres als aparte kolommen** uittrekken; verzamel alle genres (lowercase, zonder spaties — vermijdt *Fantasy* vs *fantasy*).
-2. Genres zijn categorisch → **one-hot encoden** (per genre een 1/0-kolom via `np.where(...contains(genre)...)`).
+2. Genres zijn **categorisch** → **one-hot encoden** (per genre een 1/0-kolom):
+
+```python
+for genre in all_genre:
+    item_genre_mat[genre] = np.where(
+        item_genre_mat['genres'].str.contains(genre), 1, 0)
+item_genre_mat = item_genre_mat.drop(['genres'], axis=1)
+item_genre_mat = item_genre_mat.set_index(ITEM_COL)
+```
+
 3. **Similariteitsfunctie**: `cosine_similarity(item_genre_mat)` — diagonaal is 1, matrix is symmetrisch; cosine similarity berekent per rijenpaar het product gedeeld door de normen → getal tussen 0 en 1.
 4. Gegeven een gezien film (rij): zoek de kolommen met de grootste waarde → de meest verwante films.
 
@@ -55,7 +68,7 @@ corr_mat = cosine_similarity(item_genre_mat)
 
 - **Pearson correlatie**: correlatie tussen 2 variabelen (zie Mathematical Foundations).
 - **Cosine similarity**: cosinus van de hoek tussen vectoren → dicht bij 1 als de dingen analoge features hebben.
-- **Time-decay latent Dirichlet Allocation** en andere geavanceerde opties.
+- **LDA** en andere geavanceerde opties.
 - Wij gebruiken cosine similarity — één van de meest eenvoudige.
 
 ## Collaborative Filtering — memory based
@@ -66,7 +79,7 @@ corr_mat = cosine_similarity(item_genre_mat)
 
 ### Implementatie
 
-- Initialiseer een **ijle matrix** (veel nullen; bv. maar 0.35% is niet 0):
+- Initialiseer een **ijle matrix** (een matrix met héél veel nullen; bv. hier is maar **0.35%** van de matrix ≠ 0, dus 99.65% nullen):
 
 ```python
 from scipy.sparse import csr_matrix
@@ -74,15 +87,13 @@ mat = csr_matrix((data, (row, col)), shape=(NUM_USERS, NUM_ITEMS))
 mat.eliminate_zeros()
 ```
 
-  Enkel de niet-nul items worden aangeduid — véél efficiënter dan de hele matrix bijhouden.
-- Rijen = alle gebruikers, kolommen = de items (anders dan bij content based).
-- Transponeer (`mat.T`) — items moeten als kolom — en pas de similariteitsfunctie toe:
+  Enkel de **niet-nul items** worden bijgehouden — véél efficiënter dan de hele matrix.
+- Rijen = **users**, kolommen = **items** (anders dan bij content based).
+- Similariteit tussen items vraagt items als **rijen** → **transponeren** met `mat.T`, daarna de similariteitsfunctie:
 
 ```python
-item_corr_mat = cosine_similarity(mat.T)
+item_corr_mat = cosine_similarity(mat.T)   # (1000 items, 1000 items)
 ```
-
-- Het resultaat verschilt van content based: de kolommen zijn nu niet genres, maar alle mogelijke gebruikers.
 
 ### Schaalbaarheidsprobleem
 
@@ -94,20 +105,20 @@ item_corr_mat = cosine_similarity(mat.T)
 
 ```python
 from sklearn.decomposition import TruncatedSVD
-epsilon = 1e-9        # tegen numerieke instabiliteit bij SVD, en om geen nul-data te hebben
-n_latent_factors = 10 # aantal dimensies/items dat je wil overhouden
+epsilon = 1e-9        # tegen numerieke instabiliteit bij SVD
+n_latent_factors = 10 # aantal dimensies dat je wil overhouden
 item_svd = TruncatedSVD(n_components=n_latent_factors)
 item_features = item_svd.fit_transform(mat.transpose()) + epsilon
 item_corr_mat = cosine_similarity(item_features)
 ```
 
-- Ook dit bereikt uiteindelijk een limiet; in de oefeningen kijken we naar andere libraries (installeer alvast `scikit-surprise` en `scipy`).
+- Ook dit bereikt uiteindelijk een limiet; in de oefeningen kijken we naar andere libraries.
 
 ## Nadelen van recommender systems
 
 - Je kan al snel in een soort **tunnelvisie** terechtkomen (test het op YouTube) — een gevaarlijk voorbeeld van hoe goedbedoelde technologie fake news e.d. in de hand kan werken.
 
-## Beste praktijken (Week 8)
+## Best practises (Week 8)
 
 - Normaliseer de ratingsmatrix naar [0,1] of gebruik impliciete 0/1-feedback.
 - Gebruik **sparse matrices** (`csr_matrix`) — ratingsmatrices zijn 99%+ nullen.

@@ -1,7 +1,5 @@
 # Week 1 — Classificatie deel 1: Naive Bayes en KNN
 
-> Notebooks: `classification/naive bayes/naive_bayes_oplossingen.ipynb`, `classification/knn/knn_oplossingen.ipynb`
-
 ## Herhaling ML-basisbegrippen
 
 - **Classificatie** vs **clustering**; **supervised** (begeleid) vs **unsupervised** (onbegeleid).
@@ -75,11 +73,21 @@ $$P(\text{spam} \mid \text{mt}) = \frac{0.4 \times 0.45}{0.4 \times 0.45 \;+\; 0
 
 ### Meerdere woorden screenen
 
-Met meerdere tokens ($mo$=moneytransfer, $ug$=uganda, $ap$=AP Hogeschool):
+Gegeven:
 
-$$P(\neg mo \& ug \& ap \mid \text{spam}) = P(\neg mo \mid \text{spam})\,P(ug \mid \text{spam})\,P(ap \mid \text{spam})\cdots$$
+| Woord | $P(\text{woord} \mid \text{spam})$ | $P(\text{woord} \mid \neg\text{spam})$ |
+|---|---|---|
+| 'moneytransfer' | $0.4$ | $0.0001$ |
+| 'uganda' | $0.1$ | $0.05$ |
+| 'AP Hogeschool' | $0.001$ | $0.3$ |
 
-- Idem voor $\neg$spam; kies uiteindelijk het label met de grootste teller (noemer hoeft niet uitgerekend te worden).
+Vraag: een e-mail bevat **niet** 'moneytransfer', maar **wel** 'uganda' en 'AP Hogeschool'. Wat is de kans op spam?
+
+Met de **naïeve aanname** dat de woorden onafhankelijk zijn ($mt$=moneytransfer, $ug$=uganda, $ap$=AP Hogeschool):
+
+$$P(\neg mt \& ug \& ap \mid \text{spam}) = P(\neg mt \mid \text{spam})\,P(ug \mid \text{spam})\,P(ap \mid \text{spam}) \cdot P(\text{spam})$$
+
+- Idem voor $\neg$spam; kies uiteindelijk het label met de grootste teller — de noemer $P(\text{data})$ is voor beide gelijk, dus hoef je hem niet uit te rekenen.
 
 ### Waarom "naief"?
 
@@ -92,7 +100,7 @@ Als $P(x_i \mid y=k) = 0$ voor een label, wordt het hele product 0. Oplossing: t
 
 $$P(x_i \mid y=k) = \frac{\delta + \#(x_i, y=k)}{\sum_j (\delta + \#(x_j, y=k))}$$
 
-$\delta$ wordt bepaald in functie van de documentgrootte en kan met cross-validatie worden geschat.
+$\delta$ wordt bepaald via cross-validatie.
 
 ### Implementatie (sklearn)
 
@@ -111,7 +119,7 @@ Let op de `.fit`/`.predict`-structuur — dit komt overal terug.
 
 ### Basisidee
 
-- Gelijkaardige dingen zijn "dicht bij elkaar".
+- Gelijkaardige dingen zijn "dicht bij elkaar" — bv. de prijs van een huis wordt geschat aan de hand van de omliggende huizen: een nieuw huis (prijs = ?) met 4 buren van ±€350k, €320k, €370k en €315k → geschatte prijs ≈ €339k.
 - Algoritme:
   1. Kies K (aantal buren).
   2. Voor een nieuw punt: bereken de K dichtste datapunten.
@@ -122,7 +130,7 @@ Let op de `.fit`/`.predict`-structuur — dit komt overal terug.
 - Supervised; zowel binary als multiclass.
 - Werkt enkel als er een notie van "afstand" is:
   - enkel numerieke data → **normaliseren is verplicht!**
-  - of zelf een metriek definiëren voor categorische data (bv. vogelvluchtafstand tussen steden).
+  - of zelf een metriek definiëren voor categorische data (bv. vogelvluchtafstand tussen steden), of **one-hot encoding**.
 - K moet op voorhand gekozen worden:
   - **Te kleine K** → gevoelig voor ruis (overfitting)
   - **Te grote K** → te veel middeling (underfitting)
@@ -141,7 +149,7 @@ knn.fit(X_train, y_train)
 predictions = knn.predict(X_test)
 ```
 
-## Beste praktijken (Week 1)
+## Best practises (Week 1)
 
 - **Normaliseer** je features vóór KNN — afstanden zijn anders vertekend.
 - Kies K via cross-validatie, niet "op het gevoel".

@@ -1,6 +1,4 @@
-# Week 6 — Dimensionality Reduction
-
-> Notebooks: `dimensionality_reduction/dimensionality_reduction.ipynb`, `demo_facial_recognition.ipynb`
+# Week 7 — Dimensiereductie: PCA en LLE
 
 ## Ethische opmerking
 
@@ -44,7 +42,7 @@ y = people.target
 
 - Zoekt de meest **dominante richtingen** in een dataset en geeft die terug als **principal components**: hoe minder je er vraagt, hoe sterker de datareductie. Alle oorspronkelijke datapunten kunnen worden uitgedrukt als lineaire combinatie van die componenten.
 - Achterliggend (voor 3 dimensies): de data ligt in de buurt van een vlak; PCA berekent automatisch het beste vlak om op te projecteren, de projecties van alle datapunten, en binnen dat vlak de dominante richtingen — de **eigenvectoren**.
-- Voorbeelfoto's: de eigenvectoren ("eigenfaces") zijn **generieke gezichten**; elk gezicht is een lineaire combinatie van deze eigenfaces (bv. Kim Clijsters $= \sum_{i=1}^{200} c_i \cdot \text{eigenface}_i$).
+- Voorbeeldfoto's: de eigenvectoren ("eigenfaces") zijn **generieke gezichten**; elk gezicht is een lineaire combinatie van deze eigenfaces (bv. Kim Clijsters $= \sum_{i=1}^{200} c_i \cdot \text{eigenface}_i$).
 - PCA behoudt zoveel mogelijk de **variantie**; de componenten staan in volgorde van belangrijkheid. De reductie = de laatste componenten "laten vallen" (weinig waarde).
 
 ```python
@@ -56,6 +54,8 @@ eigenvectors = pca.components_.reshape((n_components, h, w))
 # of: laat PCA zelf het aantal kiezen voor 95% van de variatie
 pca = PCA(n_components=0.95, svd_solver='randomized', whiten=True).fit(X_train_scaled)
 ```
+
+> **Schaal je data vóór PCA** (`X_train_scaled`); gebruik `n_components=0.95` om automatisch **95% van de variatie** te behouden.
 
 ### Nadelen en varianten
 
@@ -78,7 +78,7 @@ lle = LocallyLinearEmbedding(n_components=2, n_neighbors=10, random_state=42)
 X_unrolled = lle.fit_transform(X_swiss)
 ```
 
-## Beste praktijken (Week 6)
+## Best practises (Week 7)
 
 - Reduceer dimensies bij veel features: het vermindert het overfit-risico en bewaart zoveel mogelijk variantie.
 - **Schaal je data vóór PCA** (`X_train_scaled`); gebruik `n_components=0.95` om automatisch 95% variatie te behouden.

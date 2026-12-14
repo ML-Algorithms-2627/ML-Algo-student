@@ -1,6 +1,4 @@
-# Week 10 — Anomaly Detection
-
-> Notebooks: `anomaly_detection/anomaly_detection.ipynb`, `data_drift_oplossing.ipynb`, `anomaly_detection_oefening.ipynb`
+# Week 9 — Anomaly Detection
 
 ## Waarom outliers detecteren?
 
@@ -22,6 +20,7 @@
 
 - **Unsupervised**: Isolation Forest, Local Outlier Factor, Robust Covariance
 - **Supervised**: One-class SVM
+- Je moet het percentage outliers (*contamination*) op voorhand kennen; hyperparameter tuning is bij unsupervised **niet mogelijk** (geen score om op te tunen).
 
 ### Isolation Forest (unsupervised)
 
@@ -30,7 +29,8 @@
 ```python
 from sklearn.ensemble import IsolationForest
 clf = IsolationForest(contamination=0.05, random_state=42)
-y_pred = clf.fit_predict(X)
+clf.fit(X)
+y_pred = clf.predict(X)   # 1 = normaal, -1 = outlier
 ```
 
 - **Voordelen**: efficiënt (heel snel, grote datasets), schaalbaar (ook meerdimensionaal), simpel, geen voorwaarden over de verdeling van de data.
@@ -49,17 +49,28 @@ y_pred = lof.fit_predict(X)
 - **Voordelen**: gevoelig voor lokale anomalieën; ongevoelig voor ruis; schaalbaar (tot op zekere hoogte); interpretabel (per punt de LOF-score opvragen — zelf kijken of het heel duidelijk of nipt is).
 - **Nadelen**: niet bruikbaar voor heel grote datasets (computationeel duur); gevoelig aan hyperparameters die moeilijk in te schatten zijn (`n_neighbors`, `contamination`); bij multimodale data is het niet zeker of het algoritme sommige modi als anomalieën labelt; geen globale context — het lokale karakter is meteen het grote nadeel.
 
-### Robust Covariance / Elliptic Envelope — unsupervised
+### Robust Covariance (Elliptic Envelope) — unsupervised
 
 - Werkt **enkel voor multinormaal verdeelde datasets** (alle features normaal verdeeld, geen onderlinge correlatie).
-- Meet punten die volgens de **Mahalanobis-afstand** te ver van het centrum liggen en labelt die (visuele interpretatie mogelijk).
+- Meet punten die volgens de **Mahalanobis-afstand** te ver van het centrum liggen en labelt die (visuele interpretatie mogelijk): gemiddelde = afstand 0, hoe verder, hoe uitzonderlijker — onafhankelijk van het aantal dimensies.
 
 ```python
+from sklearn.covariance import EllipticEnvelope
+robust_cov = EllipticEnvelope(contamination=0.05)
+robust_cov.fit(X)
+y_pred = robust_cov.predict(X)          # 1 = normaal, -1 = outlier
+
+mahalanobis_distances = robust_cov.mahalanobis(X)
+```
+
+- **Voordelen**: robuust voor outliers (werkt ook bij sterk gecontamineerde datasets); visueel interpreteerbaar; tamelijk goed schaalbaar.
+- **Nadelen**: enkel goed als de onderliggende data Gaussisch verdeeld is (belangrijke, beperkende voorwaarde); de contaminatie-parameter moet ongeveer gekend zijn.
 
 ### One-class SVM — supervised
 
 - SVM waarbij we classificatie doen tussen normale (1) en abnormale (−1) data als labels.
-- Bij supervised kan je hyperparameter tuning doen!
+- Hyperparameter **`nu`** = verwacht percentage outliers.
+- Omdat de data **gelabeld** is, kan je hyperparameter tuning doen met GridSearchCV:
 
 ```python
 from sklearn.svm import OneClassSVM
@@ -117,7 +128,23 @@ y_pred = best_svm.fit(X).predict(X)
 - **Feature drift**: de inputdata wijzigt, maar niet de relatie tussen input en output. Bv. (regenmodel België): het klimaat wijzigt — overstromingen Vesdervallei juli 2021, Ijzerbekken nov. 2023, droogte zomer 2018 / lente 2011, …
 - **Concept drift**: de relatie tussen input en output wijzigt. Bv. Blue deal: we willen in België anders omspringen met regenval, dijken (niet) verhogen — fundamentele wijzigingen in wat we van een regenmodel willen.
 
-## Beste praktijken (Week 10)
+### Concept drift detectie: ADWIN
+
+- **ADWIN** (ADaptive WINdowing) houdt statistieken bij in een **sliding window** en detecteert zo wanneer er concept drift optreedt:
+
+```python
+from skmultiflow.drift_detection.adwin import ADWIN
+adwin = ADWIN()
+
+for i in range(2000):
+    adwin.add_element(data_stream[i])
+    if adwin.detected_change():
+        print('Change detected at index:', i)
+```
+
+> Installatie: `pip install -U scikit-multiflow`
+
+## Best practises (Week 9)
 
 - Kies je detector op basis van je data: multinormaal verdeeld → Elliptic Envelope; lokale anomalieën → LOF; grote datasets/snelheid → Isolation Forest; gelabelde data → One-class SVM met tuning.
 - Schat de `contamination`-parameter vooraf in (hoeveel anomalieën verwacht je typisch?).
@@ -130,10 +157,4 @@ y_pred = best_svm.fit(X).predict(X)
 - 3 soorten anomalieën: losse outliers, plotse events, data drift.
 - Unsupervised detectors: Isolation Forest (snel, schaalbaar), LOF (lokaal), Elliptic Envelope (enkel Gaussisch); supervised: One-class SVM.
 - Statistische tests (p-waarde, $H_0$) valideren de voorwaarden; drift wordt gemonitord via statistics, performantie en tests.
-from sklearn.covariance import EllipticEnvelope
-robust_cov = EllipticEnvelope(contamination=0.05)
-y_pred = robust_cov.fit(X).predict(X)
-```
-
-- **Voordelen**: robuust voor outliers (werkt ook bij sterk gecontamineerde datasets); visueel interpreteerbaar; tamelijk goed schaalbaar.
-- **Nadelen**: enkel goed als de onderliggende data Gaussisch verdeeld is (belangrijke, beperkende voorwaarde); de contaminatie-parameter moet ongeveer gekend zijn.
+- **ADWIN** detecteert concept drift aan de hand van een sliding window.
